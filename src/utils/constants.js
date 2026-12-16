@@ -1,4 +1,12 @@
 export const TOKEN_STORAGE_KEY = 'roomie_adda_access_token';
+export const MY_SPACE_STORAGE_KEY = 'roomie_adda_my_space';
+export const MAX_PHOTO_SIZE_BYTES = 5 * 1024 * 1024;
+export const ALLOWED_PHOTO_MIME_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+];
 
 export const MODES = [
   {

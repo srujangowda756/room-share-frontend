@@ -1,9 +1,14 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { api, resolveAssetUrl } from '../api/client';
+import {
+  ALLOWED_PHOTO_MIME_TYPES,
+  MAX_PHOTO_SIZE_BYTES,
+} from '../utils/constants';
 import { StatusBanner } from './StatusBanner';
 
 export function ProfilePhotoCard({ user, onUserUpdated }) {
   const inputId = useId();
+  const fileInputRef = useRef(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
@@ -33,6 +38,9 @@ export function ProfilePhotoCard({ user, onUserUpdated }) {
       const updated = await api.uploadPhoto(selectedFile);
       onUserUpdated(updated);
       setSelectedFile(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
       setSuccess('Profile photo updated.');
     } catch (err) {
       setError(err.message || 'Failed to upload photo.');
@@ -71,12 +79,25 @@ export function ProfilePhotoCard({ user, onUserUpdated }) {
         <div className="field">
           <label htmlFor={inputId}>Profile photo</label>
           <input
+            ref={fileInputRef}
             id={inputId}
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp,image/gif"
             className="input"
             onChange={(event) => {
               const file = event.target.files?.[0] || null;
+              if (file && !ALLOWED_PHOTO_MIME_TYPES.includes(file.type)) {
+                setSelectedFile(null);
+                setError('Please choose a JPEG, PNG, WebP, or GIF image.');
+                event.target.value = '';
+                return;
+              }
+              if (file && file.size > MAX_PHOTO_SIZE_BYTES) {
+                setSelectedFile(null);
+                setError('Image must be 5 MB or smaller.');
+                event.target.value = '';
+                return;
+              }
               setSelectedFile(file);
               setError('');
             }}

@@ -1,7 +1,26 @@
-import { TOKEN_STORAGE_KEY } from '../utils/constants';
+import {
+  MY_SPACE_STORAGE_KEY,
+  TOKEN_STORAGE_KEY,
+} from '../utils/constants';
+import { SAMPLE_SPACES, buildNormalizedSpace } from '../utils/sampleSpaces';
 
-const RAW_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+const RAW_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:8000' : '');
 export const API_BASE_URL = RAW_BASE_URL.replace(/\/+$/, '');
+const DEFAULT_REQUEST_TIMEOUT_MS = 15000;
+
+let unauthorizedHandler = null;
+
+export function setUnauthorizedHandler(handler) {
+  unauthorizedHandler = typeof handler === 'function' ? handler : null;
+}
+
+function notifyUnauthorized() {
+  setStoredToken(null);
+  if (unauthorizedHandler) {
+    unauthorizedHandler();
+  }
+}
 
 export class ApiError extends Error {
   constructor(message, status, details = null) {
@@ -72,6 +91,7 @@ async function request(path, options = {}) {
     auth = false,
     isFormData = false,
     expectBlob = false,
+    timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS,
   } = options;
 
   const headers = {};
@@ -81,16 +101,21 @@ async function request(path, options = {}) {
   if (auth) {
     const token = getStoredToken();
     if (!token) {
+      notifyUnauthorized();
       throw new ApiError('Your session has expired. Please sign in again.', 401);
     }
     headers.Authorization = `Bearer ${token}`;
   }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   let response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       method,
       headers,
+      signal: controller.signal,
       body:
         body === undefined
           ? undefined
@@ -98,11 +123,16 @@ async function request(path, options = {}) {
             ? body
             : JSON.stringify(body),
     });
-  } catch {
-    throw new ApiError(
-      `Unable to reach the backend at ${API_BASE_URL}. Make sure the FastAPI server is running on port 8000.`,
-      0,
-    );
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      throw new ApiError('The request timed out. Please try again.', 408);
+    }
+    const devHint = import.meta.env.DEV
+      ? `Unable to reach the backend at ${API_BASE_URL || 'current origin'}. Make sure the API server is running.`
+      : 'Unable to reach the server. Please check your connection and try again.';
+    throw new ApiError(devHint, 0);
+  } finally {
+    clearTimeout(timeoutId);
   }
 
   if (expectBlob && response.ok) {
@@ -124,10 +154,53 @@ async function request(path, options = {}) {
   }
 
   if (!response.ok) {
+    if (auth && response.status === 401) {
+      notifyUnauthorized();
+    }
     throw new ApiError(extractErrorMessage(parsed, response.status), response.status, parsed);
   }
 
   return parsed;
+}
+
+function isUnimplementedRouteError(err) {
+  if (!(err instanceof ApiError)) return false;
+  if (err.status === 405) return true;
+  if (err.status === 404) {
+    const detail = typeof err.details?.detail === 'string' ? err.details.detail.toLowerCase() : '';
+    return detail === 'not found' || detail === '';
+  }
+  return false;
+}
+
+function readStoredMySpace() {
+  try {
+    const raw = window.localStorage.getItem(MY_SPACE_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredMySpace(space) {
+  try {
+    if (space) {
+      window.localStorage.setItem(MY_SPACE_STORAGE_KEY, JSON.stringify(space));
+    } else {
+      window.localStorage.removeItem(MY_SPACE_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage errors in restricted browsing contexts.
+  }
+}
+
+function getMergedFallbackSpaces() {
+  const mySpace = readStoredMySpace();
+  if (!mySpace) {
+    return SAMPLE_SPACES;
+  }
+  const withoutDuplicate = SAMPLE_SPACES.filter((item) => item.id !== mySpace.id);
+  return [mySpace, ...withoutDuplicate];
 }
 
 export const api = {
@@ -176,24 +249,100 @@ export const api = {
     });
   },
 
-  createSpace(payload) {
-    return request('/spaces', { method: 'POST', body: payload, auth: true });
+  async listSpaces() {
+    try {
+      const data = await request('/spaces', { auth: true });
+      const items = Array.isArray(data) ? data : Array.isArray(data?.items) ? data.items : [];
+      return { items, source: 'live' };
+    } catch (err) {
+      if (import.meta.env.DEV && isUnimplementedRouteError(err)) {
+        return { items: getMergedFallbackSpaces(), source: 'demo' };
+      }
+      throw err;
+    }
   },
 
-  getMySpace() {
-    return request('/spaces/me', { auth: true });
+  async getSpaceById(spaceId) {
+    try {
+      const space = await request(`/spaces/${encodeURIComponent(spaceId)}`, { auth: true });
+      return { space, source: 'live' };
+    } catch (err) {
+      if (import.meta.env.DEV && isUnimplementedRouteError(err)) {
+        const match = getMergedFallbackSpaces().find((item) => item.id === spaceId);
+        if (!match) {
+          throw new ApiError('Space not found.', 404);
+        }
+        return { space: match, source: 'demo' };
+      }
+      throw err;
+    }
   },
 
-  updateMySpace(payload) {
-    return request('/spaces/me', { method: 'PATCH', body: payload, auth: true });
+  async createSpace(payload, hostUser = null) {
+    try {
+      const saved = await request('/spaces', { method: 'POST', body: payload, auth: true });
+      return { ...saved, _source: 'live' };
+    } catch (err) {
+      if (import.meta.env.DEV && isUnimplementedRouteError(err)) {
+        const localSpace = buildNormalizedSpace(payload, null, hostUser);
+        writeStoredMySpace(localSpace);
+        return { ...localSpace, _source: 'demo' };
+      }
+      throw err;
+    }
   },
 
-  updateMySpaceStatus(status) {
-    return request('/spaces/me/status', {
-      method: 'PATCH',
-      body: { status },
-      auth: true,
-    });
+  async getMySpace() {
+    try {
+      const space = await request('/spaces/me', { auth: true });
+      return { ...space, _source: 'live' };
+    } catch (err) {
+      if (import.meta.env.DEV && isUnimplementedRouteError(err)) {
+        const localSpace = readStoredMySpace();
+        if (localSpace) {
+          return { ...localSpace, _source: 'demo' };
+        }
+        throw new ApiError('No space created yet.', 404);
+      }
+      throw err;
+    }
+  },
+
+  async updateMySpace(payload, hostUser = null) {
+    try {
+      const saved = await request('/spaces/me', { method: 'PATCH', body: payload, auth: true });
+      return { ...saved, _source: 'live' };
+    } catch (err) {
+      if (import.meta.env.DEV && isUnimplementedRouteError(err)) {
+        const existing = readStoredMySpace();
+        const localSpace = buildNormalizedSpace(payload, existing, hostUser);
+        writeStoredMySpace(localSpace);
+        return { ...localSpace, _source: 'demo' };
+      }
+      throw err;
+    }
+  },
+
+  async updateMySpaceStatus(status) {
+    try {
+      const saved = await request('/spaces/me/status', {
+        method: 'PATCH',
+        body: { status },
+        auth: true,
+      });
+      return { ...saved, _source: 'live' };
+    } catch (err) {
+      if (import.meta.env.DEV && isUnimplementedRouteError(err)) {
+        const existing = readStoredMySpace();
+        if (!existing) {
+          throw new ApiError('Create a space before updating status.', 404);
+        }
+        const updated = { ...existing, status };
+        writeStoredMySpace(updated);
+        return { ...updated, _source: 'demo' };
+      }
+      throw err;
+    }
   },
 
   verifyAdminUser(userId, reason = null) {

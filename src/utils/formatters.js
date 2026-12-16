@@ -65,3 +65,35 @@ export function computeSharePreview(totalRaw, overrideRaw, headcount) {
     isOverride: false,
   };
 }
+
+/**
+ * Compute total estimated monthly cost per flatmate for a space.
+ */
+export function computeMonthlyPerPersonTotal(space) {
+  if (!space) return null;
+  const fields = ['rent_share', 'grocery_share', 'cleaning_share', 'cooking_share'];
+  let hasAny = false;
+  let sum = 0;
+
+  for (const field of fields) {
+    const val = space[field];
+    if (typeof val === 'number' && Number.isFinite(val)) {
+      hasAny = true;
+      sum += val;
+    }
+  }
+  return hasAny ? sum : null;
+}
+
+/**
+ * Compute open vacancy count for a space.
+ */
+export function getVacancyCount(space) {
+  if (!space) return 0;
+  if (typeof space.vacancies === 'number' && Number.isFinite(space.vacancies)) {
+    return Math.max(0, space.vacancies);
+  }
+  const max = Math.max(0, Number(space.max_flatmates) || 0);
+  const current = Math.max(0, Number(space.current_people) || 0);
+  return Math.max(0, max - current);
+}

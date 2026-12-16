@@ -7,7 +7,7 @@ import {
   OCCUPATION_OPTIONS,
 } from '../utils/constants';
 
-export function AuthPage({ initialTab = 'login', onAuthenticated }) {
+export function AuthPage({ initialTab = 'login', redirectNotice = '', onAuthenticated }) {
   const { login, register } = useAuth();
   const [tab, setTab] = useState(initialTab);
   const [submitting, setSubmitting] = useState(false);
@@ -96,8 +96,8 @@ export function AuthPage({ initialTab = 'login', onAuthenticated }) {
             </h1>
             <p className="field-hint">
               {tab === 'login'
-                ? 'Access your profile, mode switch, and shared space ledger.'
-                : 'Join Roomie adda to look for a room or host flatmates.'}
+                ? 'Access vacant rooms, your profile, and shared space ledger.'
+                : 'Join Roomie-adda to browse vacant rooms or host flatmates.'}
             </p>
           </div>
 
@@ -133,6 +133,7 @@ export function AuthPage({ initialTab = 'login', onAuthenticated }) {
           </div>
         </div>
 
+        <StatusBanner tone="info" message={redirectNotice} />
         <StatusBanner tone="error" message={error} onDismiss={() => setError('')} />
         <StatusBanner tone="success" message={success} onDismiss={() => setSuccess('')} />
 
