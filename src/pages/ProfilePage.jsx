@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../api/client';
 import { ModeSwitchCard } from '../components/ModeSwitchCard';
 import { ProfilePhotoCard } from '../components/ProfilePhotoCard';
@@ -29,6 +29,15 @@ export function ProfilePage({ onNavigate }) {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [copiedId, setCopiedId] = useState(false);
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   async function handleSaveProfile(event) {
     event.preventDefault();
@@ -61,7 +70,10 @@ export function ProfilePage({ onNavigate }) {
     try {
       await navigator.clipboard.writeText(user.id);
       setCopiedId(true);
-      setTimeout(() => setCopiedId(false), 1800);
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = setTimeout(() => setCopiedId(false), 1800);
     } catch {
       setCopiedId(false);
     }

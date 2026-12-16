@@ -3,6 +3,9 @@ import { api, resolveAssetUrl } from '../api/client';
 import { StatusBanner } from '../components/StatusBanner';
 import { useAuth } from '../hooks/useAuth';
 
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function AdminPage() {
   const { user } = useAuth();
   const [userId, setUserId] = useState('');
@@ -32,7 +35,7 @@ export function AdminPage() {
 
   async function runAction(actionName, fn) {
     const trimmedId = userId.trim();
-    if (!trimmedId) {
+    if (!UUID_PATTERN.test(trimmedId)) {
       setError('Enter a valid user UUID first.');
       return;
     }
@@ -54,7 +57,7 @@ export function AdminPage() {
 
   async function handleViewPhoto() {
     const trimmedId = userId.trim();
-    if (!trimmedId) {
+    if (!UUID_PATTERN.test(trimmedId)) {
       setError('Enter a valid user UUID first.');
       return;
     }

@@ -1,160 +1,238 @@
-import { useState } from 'react';
-import { SplitLedger } from '../components/SplitLedger';
-import { computeSharePreview } from '../utils/formatters';
-
 export function LandingPage({ onNavigate }) {
-  const [flatmates, setFlatmates] = useState(3);
-  const [rentTotal, setRentTotal] = useState(36000);
-  const [groceryTotal, setGroceryTotal] = useState(9000);
-  const [cleaningTotal, setCleaningTotal] = useState(2400);
-  const [cookingTotal, setCookingTotal] = useState(6000);
-
-  const rent = computeSharePreview(rentTotal, null, flatmates);
-  const grocery = computeSharePreview(groceryTotal, null, flatmates);
-  const cleaning = computeSharePreview(cleaningTotal, null, flatmates);
-  const cooking = computeSharePreview(cookingTotal, null, flatmates);
-
   return (
-    <div className="container stack-lg">
-      <section className="hero-grid" aria-labelledby="hero-heading">
-        <div>
-          <h1 id="hero-heading" className="hero-title">
-            Shared spaces with clear numbers from day one.
+    <div className="landing-stage">
+      <div className="landing-figures" aria-hidden="true">
+        {/* Top-left floating key & warm sunset arc */}
+        <svg
+          className="bg-figure bg-figure-key"
+          viewBox="0 0 160 130"
+          fill="none"
+          focusable="false"
+        >
+          <circle cx="80" cy="64" r="46" className="figure-fill-amber" />
+          <path
+            d="M24 88C24 52 50 26 84 26C110 26 130 42 136 64"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeDasharray="5 6"
+          />
+          <g className="figure-key-turn">
+            <circle
+              cx="58"
+              cy="72"
+              r="15"
+              className="figure-fill-surface"
+              stroke="currentColor"
+              strokeWidth="2.2"
+            />
+            <circle cx="58" cy="72" r="5" stroke="currentColor" strokeWidth="1.8" />
+            <path
+              d="M73 72H116M100 72V83M111 72V80"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+          </g>
+        </svg>
+
+        {/* Right-side arched window, waving flatmate & swaying houseplant */}
+        <svg
+          className="bg-figure bg-figure-home"
+          viewBox="0 0 300 300"
+          fill="none"
+          focusable="false"
+        >
+          <circle cx="164" cy="148" r="118" className="figure-fill-accent" />
+          <path
+            d="M72 260V122C72 74.5 110.5 36 158 36C205.5 36 244 74.5 244 122V260H72Z"
+            className="figure-fill-surface"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M158 36V260M72 146H244"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeDasharray="4 6"
+          />
+          <path
+            d="M122 42V86M105 102C105 92.6 112.6 85 122 85C131.4 85 139 92.6 139 102H105Z"
+            className="figure-fill-amber"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          <circle
+            cx="196"
+            cy="126"
+            r="17"
+            className="figure-fill-amber"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
+          <path
+            d="M168 196C168 172 180 156 196 156C212 156 224 172 224 196V260H168V196Z"
+            className="figure-fill-accent-strong"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          <g className="figure-wave">
+            <path
+              d="M170 176C156 170 148 156 146 142"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+            />
+            <circle cx="145" cy="139" r="4.5" fill="currentColor" />
+          </g>
+          <path
+            d="M94 228H124L119 260H99L94 228Z"
+            className="figure-fill-amber"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          <g className="figure-leaf-sway">
+            <path
+              d="M109 228V190M109 212C97 210 89 200 89 189C101 189 109 199 109 212ZM109 202C121 200 129 190 129 179C117 179 109 189 109 202Z"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </g>
+        </svg>
+
+        {/* Bottom-left cozy coffee table & two steaming mugs */}
+        <svg
+          className="bg-figure bg-figure-coffee"
+          viewBox="0 0 220 180"
+          fill="none"
+          focusable="false"
+        >
+          <circle cx="110" cy="96" r="72" className="figure-fill-amber" />
+          <path
+            d="M46 116H174M68 116L58 158M152 116L162 158"
+            stroke="currentColor"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+          />
+          <path
+            d="M72 88H98V107C98 112 94 116 89 116H81C76 116 72 112 72 107V88Z"
+            className="figure-fill-surface"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
+          <path
+            d="M98 93H103C106 93 108 95.5 108 98.5C108 101.5 106 104 103 104H98"
+            stroke="currentColor"
+            strokeWidth="1.8"
+          />
+          <path
+            d="M122 88H148V107C148 112 144 116 139 116H131C126 116 122 112 122 107V88Z"
+            className="figure-fill-surface"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
+          <path
+            d="M122 93H117C114 93 112 95.5 112 98.5C112 101.5 114 104 117 104H122"
+            stroke="currentColor"
+            strokeWidth="1.8"
+          />
+          <g className="figure-steam">
+            <path
+              d="M81 78C81 70 87 68 87 59M135 78C135 70 141 68 141 59"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+          </g>
+        </svg>
+      </div>
+
+      <div className="container landing-stack">
+        <section className="hero-minimal" aria-labelledby="hero-heading">
+          <span className="pill pill-accent">Roomie-adda · Built for stress-free shared living</span>
+
+          <h1 id="hero-heading" className="hero-title hero-title-centered">
+            Find flatmates you click with. Know every rupee up front.
           </h1>
-          <p className="hero-copy">
-            Roomie adda connects people looking for a room with hosts managing shared flats.
-            Keep preferences, vacancies, and monthly rent, grocery, cleaning, and cooking
-            splits transparent before anyone moves in.
+
+          <p className="hero-copy hero-copy-centered">
+            Moving into a shared flat shouldn’t mean awkward surprises or living with
+            strangers who don’t match your rhythm. See real room vacancies, house lifestyle
+            norms, and the exact monthly split across rent, groceries, maid, and cook before
+            you ever commit.
           </p>
-          <div className="hero-cta-row">
+
+          <div className="hero-cta-row hero-cta-centered">
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-cta-primary"
               onClick={() => onNavigate('auth', 'register')}
             >
-              Create an account
+              <span>Get started</span>
+              <svg
+                className="btn-cta-arrow"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M5 12H19M13 6L19 12L13 18"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </button>
+
             <button
               type="button"
-              className="btn btn-secondary"
+              className="btn btn-cta-secondary"
               onClick={() => onNavigate('auth', 'login')}
             >
               Sign in
             </button>
           </div>
 
-          <div className="mode-overview-grid">
-            <article className="mode-card">
-              <h2>Looking for a room</h2>
-              <p>
-                Build a verified profile with your diet, occupation, and hometown so hosts
-                understand how you fit the household.
-              </p>
-              <ul className="mode-list">
-                <li>Upload your profile photo</li>
-                <li>Share diet and occupation details</li>
-                <li>Switch to hosting whenever you have a spare room</li>
-              </ul>
-            </article>
+          <p className="cta-reassurance">
+            Free to join · Takes under a minute · Switch between looking &amp; hosting anytime
+          </p>
+        </section>
 
-            <article className="mode-card">
-              <h2>Hosting a space</h2>
-              <p>
-                Track open spots alongside current flatmates and publish exact monthly shares
-                or custom per-person overrides.
-              </p>
-              <ul className="mode-list">
-                <li>Toggle listing status between active, paused, and filled</li>
-                <li>Set smoking, drinking, diet, and gender preferences</li>
-                <li>Break down rent, groceries, maid, and cook costs</li>
-              </ul>
-            </article>
-          </div>
-        </div>
-
-        <div className="stack-md">
-          <div className="card-subtle stack-md">
-            <div className="form-grid">
-              <div className="field">
-                <label htmlFor="preview-flatmates">Total flatmates</label>
-                <input
-                  id="preview-flatmates"
-                  type="number"
-                  min={2}
-                  max={10}
-                  className="input tabular"
-                  value={flatmates}
-                  onChange={(event) => {
-                    const next = Math.min(10, Math.max(2, Number(event.target.value) || 2));
-                    setFlatmates(next);
-                  }}
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="preview-rent">Monthly rent (INR)</label>
-                <input
-                  id="preview-rent"
-                  type="number"
-                  min={0}
-                  step={500}
-                  className="input tabular"
-                  value={rentTotal}
-                  onChange={(event) => setRentTotal(Math.max(0, Number(event.target.value) || 0))}
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="preview-grocery">Groceries (INR)</label>
-                <input
-                  id="preview-grocery"
-                  type="number"
-                  min={0}
-                  step={500}
-                  className="input tabular"
-                  value={groceryTotal}
-                  onChange={(event) =>
-                    setGroceryTotal(Math.max(0, Number(event.target.value) || 0))
-                  }
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="preview-cooking">Cook &amp; cleaning (INR)</label>
-                <input
-                  id="preview-cooking"
-                  type="number"
-                  min={0}
-                  step={200}
-                  className="input tabular"
-                  value={cookingTotal + cleaningTotal}
-                  onChange={(event) => {
-                    const total = Math.max(0, Number(event.target.value) || 0);
-                    setCleaningTotal(Math.round(total * 0.3));
-                    setCookingTotal(Math.round(total * 0.7));
-                  }}
-                />
-              </div>
-            </div>
+        <section className="minimal-pillars" aria-label="Why Roomie-adda">
+          <div className="pillar-item">
+            <span className="pillar-kicker">01 · Peace of mind</span>
+            <h2>Vibe &amp; house norms first</h2>
+            <p className="field-hint">
+              Check diet, smoking, drinking, and household culture before scheduling a visit.
+            </p>
           </div>
 
-          <SplitLedger
-            title="Interactive split preview"
-            subtitle="Adjust the numbers above to preview a shared household breakdown."
-            maxFlatmates={flatmates}
-            currentPeople={Math.max(1, flatmates - 1)}
-            vacancies={1}
-            rentTotal={rentTotal}
-            rentShare={rent.share}
-            groceryTotal={groceryTotal}
-            groceryShare={grocery.share}
-            cleaningType="maid"
-            cleaningTotal={cleaningTotal}
-            cleaningShare={cleaning.share}
-            cookingType="cook"
-            cookingTotal={cookingTotal}
-            cookingShare={cooking.share}
-            footerNote="Interactive estimator only. Sign in and open My space to save your real household ledger."
-          />
-        </div>
-      </section>
+          <div className="pillar-item">
+            <span className="pillar-kicker">02 · Zero money drama</span>
+            <h2>Every rupee split clearly</h2>
+            <p className="field-hint">
+              Compare rent, groceries, maid, and cook per flatmate from day one.
+            </p>
+          </div>
+
+          <div className="pillar-item">
+            <span className="pillar-kicker">03 · One flexible account</span>
+            <h2>Look or host anytime</h2>
+            <p className="field-hint">
+              Browse open rooms today, or publish your own vacant spot in minutes.
+            </p>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

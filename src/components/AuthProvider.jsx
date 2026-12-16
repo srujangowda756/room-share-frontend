@@ -1,11 +1,28 @@
 import { useEffect, useState } from 'react';
-import { ApiError, api, getStoredToken, setStoredToken } from '../api/client';
+import {
+  ApiError,
+  api,
+  getStoredToken,
+  setStoredToken,
+  setUnauthorizedHandler,
+} from '../api/client';
 import { AuthContext } from '../hooks/authContext';
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(() => Boolean(getStoredToken()));
   const [error, setError] = useState(null);
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      setUser(null);
+      setError('Your session has expired. Please sign in again.');
+    });
+
+    return () => {
+      setUnauthorizedHandler(null);
+    };
+  }, []);
 
   useEffect(() => {
     const token = getStoredToken();
@@ -71,6 +88,10 @@ export function AuthProvider({ children }) {
     setError(null);
   }
 
+  function clearError() {
+    setError(null);
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -78,6 +99,7 @@ export function AuthProvider({ children }) {
         setUser,
         loading,
         error,
+        clearError,
         login,
         register,
         refreshUser,

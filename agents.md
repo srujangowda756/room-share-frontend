@@ -27,7 +27,7 @@ Sections marked (DELETE IF NOT APPLICABLE) are removed when the project doesn't 
 - Install: `npm install`
 - Dev server: `npm run dev`
 - Lint: `npm run lint`
-- Test: none
+- Test: `npm test`
 - Build: `npm run build`
 
 If a command does not exist yet (for example, no tests are set up), write "none".
